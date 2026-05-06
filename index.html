@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cartoon AI Hub ✨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600&amp;display=swap');
+        
+        :root {
+            --neon-pink: #ff00cc;
+            --neon-blue: #00ffff;
+        }
+        
+        * {
+            transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+            transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+            transition-duration: 150ms;
+        }
+        
+        body {
+            font-family: 'Poppins', system_ui, sans-serif;
+        }
+        
+        .title-font {
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+
+        .neon-text {
+            text-shadow: 0 0 10px #ff00cc,
+                        0 0 20px #ff00cc,
+                        0 0 40px #00ffff;
+        }
+
+        .hero-bg {
+            background: linear-gradient(135deg, #1a0033, #000033, #330033);
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: floatParticle 25s linear infinite;
+        }
+
+        @keyframes floatParticle {
+            0% { transform: translateY(100vh) scale(1); opacity: 0.6; }
+            100% { transform: translateY(-100vh) scale(0.6); opacity: 0; }
+        }
+
+        .tool-card {
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        
+        .tool-card:hover {
+            transform: translateY(-12px) scale(1.03);
+            box-shadow: 0 0 30px -5px rgb(255 0 204);
+        }
+
+        .star {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body class="bg-black text-white overflow-x-hidden">
+    <!-- LOADING SCREEN -->
+    <div id="loading-screen" class="fixed inset-0 bg-black z-[9999] flex items-center justify-center">
+        <div class="text-center">
+            <div class="relative mx-auto w-48 h-48 mb-8">
+                <img id="logo-img" 
+                     src="https://i.ibb.co/MyZDLc90/IMG-20260503-092905-419.webp" 
+                     alt="Cartoon AI Hub" 
+                     class="w-48 h-48 object-contain animate-[pulse_2s_ease-in-out_infinite] drop-shadow-[0_0_40px_#ff00cc]">
+                <div class="absolute inset-0 bg-gradient-to-r from-pink-500 via-cyan-400 to-pink-500 opacity-30 blur-3xl rounded-full animate-spin" style="animation-duration: 8s;"></div>
+            </div>
+            <h1 class="title-font text-5xl font-bold neon-text mb-2 tracking-tighter">CARTOON AI HUB</h1>
+            <p class="text-cyan-300 text-sm tracking-[4px] animate-pulse">LOADING THE FUTURE...</p>
+            
+            <!-- Loading bar -->
+            <div class="w-64 h-1 bg-gray-800 mx-auto mt-12 rounded-full overflow-hidden">
+                <div id="loading-bar" class="h-full w-0 bg-gradient-to-r from-pink-500 to-cyan-400 rounded-full"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="main-app" class="hidden min-h-screen">
+        <!-- NAVBAR -->
+        <nav class="fixed top-0 left-0 right-0 z-50 glass border-b border-white/10">
+            <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <img src="https://i.ibb.co/MyZDLc90/IMG-20260503-092905-419.webp" 
+                         alt="Logo" class="w-9 h-9 object-contain">
+                    <span class="title-font text-2xl font-bold tracking-tighter neon-text">CARTOON AI</span>
+                </div>
+                
+                <button onclick="toggleMenu()" 
+                        class="w-11 h-11 flex items-center justify-center text-3xl focus:outline-none">
+                    <i id="menu-icon" class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </nav>
+
+        <!-- HAMBURGER MENU -->
+        <div id="side-menu" class="fixed top-0 right-0 h-screen w-80 bg-black/95 glass border-l border-white/20 translate-x-full flex flex-col z-[999] shadow-2xl">
+            <div class="p-8">
+                <button onclick="toggleMenu()" class="text-4xl mb-12">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+                
+                <div class="flex flex-col gap-6 text-xl">
+                    <a href="#" onclick="navigateTo('home');toggleMenu()" class="hover:text-pink-400 flex items-center gap-3">
+                        <i class="fa-solid fa-house w-6"></i> Home
+                    </a>
+                    <a href="#" onclick="navigateTo('tools');toggleMenu()" class="hover:text-pink-400 flex items-center gap-3">
+                        <i class="fa-solid fa-wand-magic-sparkles w-6"></i> AI Tools
+                    </a>
+                    <a href="#" onclick="navigateTo('about');toggleMenu()" class="hover:text-pink-400 flex items-center gap-3">
+                        <i class="fa-solid fa-circle-info w-6"></i> About
+                    </a>
+                    <a href="#" onclick="navigateTo('contact');toggleMenu()" class="hover:text-pink-400 flex items-center gap-3">
+                        <i class="fa-solid fa-envelope w-6"></i> Contact
+                    </a>
+                    
+                    <div class="pt-8 border-t border-white/10">
+                        <button onclick="toggleSound()" 
+                                id="sound-btn"
+                                class="flex items-center gap-3 text-xl w-full hover:text-pink-400">
+                            <i class="fa-solid fa-volume-high w-6"></i>
+                            <span id="sound-text">Sound ON</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- HERO / HOME -->
+        <section id="home-section" class="hero-bg pt-24 pb-20 relative overflow-hidden">
+            <!-- Particles Container -->
+            <canvas id="particles" class="absolute inset-0 pointer-events-none z-0"></canvas>
+            
+            <div class="max-w-5xl mx-auto px-6 relative z-10">
+                <div class="text-center pt-12 pb-16">
+                    <div class="inline-flex items-center gap-2 bg-white/10 px-6 py-2 rounded-full mb-6 backdrop-blur-md">
+                        <span class="relative flex h-3 w-3">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-pink-400 opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-3 w-3 bg-cyan-400"></span>
+                        </span>
+                        <span class="text-sm tracking-widest">AI POWERED • CARTOON VIBES</span>
+                    </div>
+                    
+                    <h1 class="title-font text-7xl md:text-8xl font-bold tracking-tighter leading-none mb-6 neon-text">
+                        CARTOON<br>AI HUB
+                    </h1>
+                    <p class="max-w-md mx-auto text-xl text-gray-300">Your pocket-sized futuristic creative studio</p>
+                    
+                    <button onclick="navigateTo('tools')" 
+                            class="mt-12 px-10 py-5 bg-gradient-to-r from-pink-500 to-cyan-400 text-black font-semibold rounded-2xl text-lg flex items-center gap-3 mx-auto hover:scale-105 active:scale-95">
+                        <i class="fa-solid fa-sparkles"></i>
+                        EXPLORE TOOLS
+                    </button>
+                </div>
+
+                <!-- Featured Image -->
+                <div class="max-w-md mx-auto">
+                    <div class="glass rounded-3xl p-4 shadow-2xl">
+                        <img src="https://i.ibb.co/MyZDLc90/IMG-20260503-092905-419.webp" 
+                             alt="Cartoon AI Hub" 
+                             class="w-full rounded-2xl shadow-inner">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI TOOLS SECTION -->
+        <section id="tools-section" class="py-20 bg-black relative">
+            <div class="max-w-7xl mx-auto px-6">
+                <h2 class="title-font text-5xl font-bold text-center mb-16 neon-text">AI Mini Tools</h2>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <!-- Tool 1 -->
+                    <div onclick="showTool(1)" class="tool-card glass rounded-3xl p-8 cursor-pointer group">
+                        <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-pink-400 to-purple-500 flex items-center justify-center text-3xl mb-6">✍️</div>
+                        <h3 class="text-2xl font-semibold mb-2">Stylish Text Generator</h3>
+                        <p class="text-gray-400">Turn plain text into aesthetic, gaming &amp; glowing styles</p>
+                    </div>
+                    
+                    <!-- Tool 2 -->
+                    <div onclick="showTool(2)" class="tool-card glass rounded-3xl p-8 cursor-pointer group">
+                        <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-cyan-400 to-blue-500 flex items-center justify-center text-3xl mb-6">💬</div>
+                        <h3 class="text-2xl font-semibold mb-2">Caption Generator</h3>
+                        <p class="text-gray-400">Instagram, Anime, Love, Attitude &amp; more</p>
+                    </div>
+                    
+                    <!-- Tool 3 -->
+                    <div onclick="showTool(3)" class="tool-card glass rounded-3xl p-8 cursor-pointer group">
+                        <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-yellow-400 to-orange-500 flex items-center justify-center text-3xl mb-6">🏷️</div>
+                        <h3 class="text-2xl font-semibold mb-2">Hashtag Generator</h3>
+                        <p class="text-gray-400">Trending hashtags for any vibe</p>
+                    </div>
+                    
+                    <!-- Tool 4 -->
+                    <div onclick="showTool(4)" class="tool-card glass rounded-3xl p-8 cursor-pointer group">
+                        <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-green-400 to-emerald-500 flex items-center justify-center text-3xl mb-6">🔐</div>
+                        <h3 class="text-2xl font-semibold mb-2">Password Generator</h3>
+                        <p class="text-gray-400">Strong &amp; secure passwords instantly</p>
+                    </div>
+                    
+                    <!-- Tool 5 -->
+                    <div onclick="showTool(5)" class="tool-card glass rounded-3xl p-8 cursor-pointer group">
+                        <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-purple-400 to-pink-500 flex items-center justify-center text-3xl mb-6">📋</div>
+                        <h3 class="text-2xl font-semibold mb-2">Bio Generator</h3>
+                        <p class="text-gray-400">Stunning bios for IG, anime &amp; gaming</p>
+                    </div>
+                    
+                    <!-- Tool 6 -->
+                    <div onclick="showTool(6)" class="tool-card glass rounded-3xl p-8 cursor-pointer group">
+                        <div class="h-14 w-14 rounded-2xl bg-gradient-to-br from-rose-400 to-amber-500 flex items-center justify-center text-3xl mb-6">😀</div>
+                        <h3 class="text-2xl font-semibold mb-2">Emoji Text Art</h3>
+                        <p class="text-gray-400">Kaomoji, symbols &amp; emoji combos</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL MODALS -->
+        <div id="tool-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xl z-[1000] flex items-center justify-center p-4">
+            <div class="max-w-lg w-full glass rounded-3xl p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 id="modal-title" class="text-3xl font-semibold"></h3>
+                    <button onclick="closeModal()" class="text-4xl leading-none">×</button>
+                </div>
+                
+                <div id="modal-content" class="min-h-[300px]"></div>
+                
+                <button onclick="closeModal()" 
+                        class="mt-8 w-full py-4 bg-white/10 hover:bg-white/20 rounded-2xl text-lg">
+                    Close
+                </button>
+            </div>
+        </div>
+
+        <!-- ABOUT -->
+        <section id="about-section" class="py-24 bg-gradient-to-b from-black to-purple-950">
+            <div class="max-w-4xl mx-auto px-6">
+                <h2 class="title-font text-5xl font-bold text-center mb-12 neon-text">About Cartoon AI Hub</h2>
+                <div class="glass rounded-3xl p-12 text-lg leading-relaxed">
+                    <p class="mb-6">Welcome to the ultimate creative playground! Cartoon AI Hub brings together stylish mini AI tools in one beautiful, animated space.</p>
+                    <p>We combine the magic of cartoons, neon aesthetics, and practical utilities to spark your creativity every day. Whether you're making content for Instagram, gaming profiles, or just having fun — we've got your back.</p>
+                    
+                    <div class="mt-12 grid grid-cols-3 gap-6 text-center text-sm">
+                        <div>
+                            <div class="text-4xl mb-2">⚡</div>
+                            <div class="font-medium">Lightning Fast</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl mb-2">🌈</div>
+                            <div class="font-medium">Vibrant Design</div>
+                        </div>
+                        <div>
+                            <div class="text-4xl mb-2">📱</div>
+                            <div class="font-medium">Mobile First</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- RATING -->
+        <div class="py-16 text-center">
+            <div class="max-w-md mx-auto glass rounded-3xl p-10">
+                <h3 class="text-2xl mb-6">How would you rate us?</h3>
+                <div id="rating-stars" class="flex justify-center gap-2 text-5xl mb-6">
+                    <span onclick="rate(1)" class="star text-gray-400 hover:text-yellow-400">★</span>
+                    <span onclick="rate(2)" class="star text-gray-400 hover:text-yellow-400">★</span>
+                    <span onclick="rate(3)" class="star text-gray-400 hover:text-yellow-400">★</span>
+                    <span onclick="rate(4)" class="star text-gray-400 hover:text-yellow-400">★</span>
+                    <span onclick="rate(5)" class="star text-gray-400 hover:text-yellow-400">★</span>
+                </div>
+                <p id="rating-thanks" class="hidden text-pink-400 font-medium">Thank You For Rating Cartoon AI Hub 💖</p>
+            </div>
+        </div>
+
+        <!-- CONTACT -->
+        <section id="contact-section" class="py-20 bg-black">
+            <div class="max-w-md mx-auto text-center px-6">
+                <h2 class="text-4xl font-bold mb-12">Connect With Us</h2>
+                <div class="flex justify-center gap-12">
+                    <a href="https://www.instagram.com/cartoon_ladki_55" target="_blank" 
+                       class="text-6xl hover:scale-125 hover:text-pink-400">
+                        <i class="fa-brands fa-instagram"></i>
+                    </a>
+                    <a href="https://chat.whatsapp.com/D8RKvrkZfjB5xXLEouZ6QT" target="_blank" 
+                       class="text-6xl hover:scale-125 hover:text-green-400">
+                        <i class="fa-brands fa-whatsapp"></i>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- FOOTER -->
+        <footer class="py-8 border-t border-white/10 text-center text-sm text-gray-400">
+            <p class="neon-text opacity-75">© Cartoon Inc.</p>
+        </footer>
+    </div>
+
+    <script>
+        // Tailwind script already loaded
+        function initTailwind() {
+            // Already configured via CDN
+        }
+
+        // Sound System
+        let soundEnabled = true;
+        let audioContext;
+        
+        function initAudio() {
+            try {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            } catch(e) {}
+        }
+        
+        function playClickSound(freq = 800, duration = 40) {
+            if (!soundEnabled || !audioContext) return;
+            try {
+                const oscillator = audioContext.createOscillator();
+                const gainNode = audioContext.createGain();
+                
+                oscillator.connect(gainNode);
+                gainNode.connect(audioContext.destination);
+                
+                oscillator.frequency.value = freq;
+                oscillator.type = 'sine';
+                gainNode.gain.value = 0.2;
+                
+                oscillator.start();
+                setTimeout(() => {
+                    oscillator.stop();
+                }, duration);
+            } catch(e) {}
+        }
+        
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const textEl = document.getElementById('sound-text');
+            textEl.textContent = soundEnabled ? "Sound ON" : "Sound OFF";
+            playClickSound(1200, 80);
+        }
+
+        // Hamburger Menu
+        function toggleMenu() {
+            const menu = document.getElementById('side-menu');
+            menu.classList.toggle('translate-x-full');
+            playClickSound(600, 60);
+        }
+
+        // Navigation
+        function navigateTo(section) {
+            document.querySelectorAll('section').forEach(s => {
+                if (s.id.includes(section)) {
+                    s.scrollIntoView({ behavior: "smooth" });
+                }
+            });
+            playClickSound();
+        }
+
+        // Loading Screen
+        function hideLoading() {
+            const loading = document.getElementById('loading-screen');
+            const main = document.getElementById('main-app');
+            
+            loading.style.transition = 'opacity 1.2s ease';
+            loading.style.opacity = '0';
+            
+            setTimeout(() => {
+                loading.classList.add('hidden');
+                main.classList.remove('hidden');
+                main.style.animation = 'fadeIn 1.5s';
+                initParticles();
+            }, 1200);
+        }
+
+        // Simulate loading
+        function simulateLoading() {
+            let progress = 0;
+            const bar = document.getElementById('loading-bar');
+            
+            const interval = setInterval(() => {
+                progress += Math.random() * 18;
+                if (progress > 100) progress = 100;
+                bar.style.width = progress + '%';
+                
+                if (progress >= 100) {
+                    clearInterval(interval);
+                    setTimeout(hideLoading, 600);
+                }
+            }, 80);
+        }
+
+        // Particles Canvas
+        let canvas, ctx;
+        
+        function initParticles() {
+            canvas = document.getElementById('particles');
+            ctx = canvas.getContext('2d');
+            
+            function resize() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            window.addEventListener('resize', resize);
+            resize();
+            
+            let particlesArray = [];
+            
+            class Particle {
+                constructor() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 4 + 1;
+                    this.speedX = Math.random() * 0.5 - 0.25;
+                    this.speedY = Math.random() * -1.5 - 0.5;
+                    this.opacity = Math.random() * 0.6 + 0.3;
+                    this.hue = Math.random() * 60 + 280;
+                }
+                
+                update() {
+                    this.x += this.speedX;
+                    this.y += this.speedY;
+                    this.opacity -= 0.003;
+                    
+                    if (this.opacity <= 0) {
+                        this.y = canvas.height;
+                        this.opacity = Math.random() * 0.6 + 0.4;
+                    }
+                }
+                
+                draw() {
+                    ctx.fillStyle = `hsla(${this.hue}, 100%, 85%, ${this.opacity})`;
+                    ctx.beginPath();
+                    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+            
+            function createParticles(count) {
+                for (let i = 0; i < count; i++) {
+                    particlesArray.push(new Particle());
+                }
+            }
+            
+            function animateParticles() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                for (let i = 0; i < particlesArray.length; i++) {
+                    particlesArray[i].update();
+                    particlesArray[i].draw();
+                }
+                
+                // Occasionally add new particles
+                if (Math.random() < 0.4) {
+                    particlesArray.push(new Particle());
+                }
+                
+                requestAnimationFrame(animateParticles);
+            }
+            
+            createParticles(120);
+            animateParticles();
+        }
+
+        // Tool System
+        let currentTool = 0;
+        
+        function showTool(toolId) {
+            currentTool = toolId;
+            const modal = document.getElementById('tool-modal');
+            const title = document.getElementById('modal-title');
+            const content = document.getElementById('modal-content');
+            
+            modal.classList.remove('hidden');
+            playClickSound(1000, 50);
+            
+            content.innerHTML = '';
+            
+            switch(toolId) {
+                case 1: // Stylish Text
+                    title.textContent = "Stylish Text Generator";
+                    content.innerHTML = `
+                        <input id="text-input" type="text" placeholder="Type something..." 
+                               class="w-full bg-white/10 rounded-2xl px-6 py-5 outline-none text-lg">
+                        <button onclick="generateStylishText()" 
+                                class="mt-6 w-full py-4 bg-gradient-to-r from-pink-500 to-cyan-400 text-black rounded-2xl font-bold">
+                            TRANSFORM ✨
+                        </button>
+                        <div id="styled-output" class="mt-8 min-h-[120px] text-center text-2xl p-6 rounded-2xl bg-black/30"></div>
+                    `;
+                    break;
+                    
+                case 2: // Captions
+                    title.textContent = "Caption Generator";
+                    content.innerHTML = `
+                        <select id="caption-type" class="w-full bg-white/10 rounded-2xl px-6 py-5 outline-none">
+                            <option value="instagram">Instagram</option>
+                            <option value="anime">Anime</option>
+                            <option value="love">Love</option>
+                            <option value="attitude">Attitude</option>
+                        </select>
+                        <button onclick="generateCaption()" class="mt-6 w-full py-4 bg-gradient-to-r from-pink-500 to-cyan-400 text-black rounded-2xl font-bold">GENERATE</button>
+                        <div id="caption-result" class="mt-8 p-6 bg-black/30 rounded-3xl text-lg leading-relaxed min-h-[100px]"></div>
+                    `;
+                    break;
+                    
+                case 3: // Hashtags
+                    title.textContent = "Hashtag Generator";
+                    content.innerHTML = `
+                        <input id="hashtag-input" type="text" placeholder="Keyword (e.g. anime)" 
+                               class="w-full bg-white/10 rounded-2xl px-6 py-5 outline-none">
+                        <button onclick="generateHashtags()" class="mt-6 w-full py-4 bg-gradient-to-r from-pink-500 to-cyan-400 text-black rounded-2xl font-bold">GET TRENDING TAGS</button>
+                        <div id="hashtag-result" class="mt-8 flex flex-wrap gap-2"></div>
+                    `;
+                    break;
+                    
+                case 4: // Password
+                    title.textContent = "Password Generator";
+                    content.innerHTML = `
+                        <div class="bg-black/40 p-6 rounded-2xl font-mono text-xl mb-6" id="password-output">Click Generate</div>
+                        <button onclick="generatePassword()" class="w-full py-4 bg-gradient-to-r from-pink-500 to-cyan-400 text-black rounded-2xl font-bold">GENERATE SECURE PASSWORD</button>
+                        <button onclick="copyPassword()" class="mt-4 w-full py-3 border border-white/30 rounded-2xl">Copy to Clipboard</button>
+                    `;
+                    break;
+                    
+                case 5: // Bio
+                    title.textContent = "Bio Generator";
+                    content.innerHTML = `
+                        <button onclick="generateBio()" class="w-full py-4 bg-gradient-to-r from-pink-500 to-cyan-400 text-black rounded-2xl font-bold">CREATE STYLISH BIO</button>
+                        <div id="bio-result" class="mt-8 p-6 bg-black/30 rounded-3xl italic"></div>
+                    `;
+                    break;
+                    
+                case 6: // Emoji Art
+                    title.textContent = "Emoji Text Art";
+                    content.innerHTML = `
+                        <button onclick="generateEmojiArt()" class="w-full py-4 bg-gradient-to-r from-pink-500 to-cyan-400 text-black rounded-2xl font-bold">MAKE MAGIC ✨</button>
+                        <div id="emoji-result" class="mt-8 text-3xl leading-relaxed text-center font-light"></div>
+                    `;
+                    break;
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('tool-modal').classList.add('hidden');
+        }
+        
+        // Tool Functions
+        function generateStylishText() {
+            const input = document.getElementById('text-input').value.trim();
+            if (!input) return;
+            
+            const styles = [
+                input.split('').map(c => c + '̽').join(''),
+                input.split('').map(c => c + '͡').join(''),
+                "★ " + input + " ★",
+                "✨ " + input.toUpperCase() + " ✨",
+                input.split('').join('̸')
+            ];
+            
+            const randomStyle = styles[Math.floor(Math.random() * styles.length)];
+            document.getElementById('styled-output').innerHTML = `<span class="neon-text">${randomStyle}</span>`;
+            playClickSound(900, 120);
+        }
+        
+        function generateCaption() {
+            const type = document.getElementById('caption-type').value;
+            const captions = {
+                instagram: ["Life is better when you're smiling ✨", "Chasing dreams in 4K 📸", "Just vibes and good times 🌈"],
+                anime: ["In this world, I am the protagonist ⚔️", "Never give up on your ninja way 🐱‍👤", "My heart burns with the power of a thousand suns 🔥"],
+                love: ["You + Me = Forever 💕", "Lost in your eyes every single day", "My favorite notification is you ❤️"],
+                attitude: ["Too glam to give a damn 💅", "I don't chase, I attract ✨", "Slaying silently 🔥"]
+            };
+            
+            const options = captions[type];
+            const result = options[Math.floor(Math.random() * options.length)];
+            document.getElementById('caption-result').textContent = result;
+        }
+        
+        function generateHashtags() {
+            const keyword = document.getElementById('hashtag-input').value.trim() || "anime";
+            const tags = [`#\( {keyword}Vibes`, `# \){keyword}Art`, `#\( {keyword}Edit`, `# \){keyword}Lover`, `#\( {keyword}Daily`, `# \){keyword}Reels`, `#${keyword}Community`];
+            
+            let html = '';
+            tags.forEach(tag => {
+                html += `<span onclick="copyText('\( {tag}')" class="inline-block bg-white/10 hover:bg-white/20 px-5 py-2 rounded-3xl text-sm cursor-pointer"> \){tag}</span>`;
+            });
+            document.getElementById('hashtag-result').innerHTML = html;
+        }
+        
+        function generatePassword() {
+            const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+";
+            let pass = '';
+            for (let i = 0; i < 16; i++) {
+                pass += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            document.getElementById('password-output').textContent = pass;
+        }
+        
+        function copyPassword() {
+            const pass = document.getElementById('password-output').textContent;
+            if (pass !== "Click Generate") {
+                navigator.clipboard.writeText(pass);
+                alert("Password copied!");
+            }
+        }
+        
+        function generateBio() {
+            const bios = [
+                "Dreaming in neon colors 🌃 | Anime lover | Digital artist",
+                "Turning caffeine into code &amp; cartoons ☕✨",
+                "Professional daydreamer | Cartoon AI enthusiast",
+                "Spreading sparkle one post at a time ✨"
+            ];
+            document.getElementById('bio-result').textContent = bios[Math.floor(Math.random() * bios.length)];
+        }
+        
+        function generateEmojiArt() {
+            const arts = [
+                "(◕‿◕)✿",
+                "✧･ﾟ: *✧･ﾟ:*",
+                "♡(˃͈ ˂͈ )",
+                "🦋✨🌸",
+                "☆*: .｡. o(≧▽≦)o .｡.:*☆"
+            ];
+            document.getElementById('emoji-result').innerHTML = arts[Math.floor(Math.random() * arts.length)];
+        }
+        
+        function copyText(text) {
+            navigator.clipboard.writeText(text);
+            playClickSound(1400, 80);
+        }
+        
+        // Rating System
+        function rate(stars) {
+            document.getElementById('rating-thanks').classList.remove('hidden');
+            const starsContainer = document.getElementById('rating-stars');
+            for (let i = 0; i < 5; i++) {
+                if (starsContainer.children[i]) {
+                    starsContainer.children[i].style.color = i < stars ? '#fbbf24' : '#4b5563';
+                }
+            }
+            playClickSound(1600, 200);
+            setTimeout(() => {
+                alert("Thank you so much! 💖 Your support means the world.");
+            }, 800);
+        }
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            if (e.key === "/" && document.getElementById('tool-modal').classList.contains('hidden')) {
+                e.preventDefault();
+                showTool(1);
+            }
+        });
+        
+        // Initialize everything
+        window.onload = function() {
+            initAudio();
+            simulateLoading();
+            
+            // Click sounds on buttons
+            document.addEventListener('click', function(e) {
+                if (e.target.tagName === 'BUTTON' || e.target.closest('button')) {
+                    playClickSound(750, 30);
+                }
+            });
+            
+            // Make logo interactive
+            const logo = document.getElementById('logo-img');
+            if (logo) {
+                logo.addEventListener('click', () => {
+                    logo.style.transform = 'scale(1.2) rotate(15deg)';
+                    setTimeout(() => logo.style.transform = '', 400);
+                    playClickSound(1100, 120);
+                });
+            }
+        };
+        
+        // Expose functions to window for inline onclicks
+        window.toggleMenu = toggleMenu;
+        window.toggleSound = toggleSound;
+        window.navigateTo = navigateTo;
+        window.showTool = showTool;
+        window.closeModal = closeModal;
+        window.generateStylishText = generateStylishText;
+        window.generateCaption = generateCaption;
+        window.generateHashtags = generateHashtags;
+        window.generatePassword = generatePassword;
+        window.copyPassword = copyPassword;
+        window.generateBio = generateBio;
+        window.generateEmojiArt = generateEmojiArt;
+        window.rate = rate;
+        window.copyText = copyText;
+    </script>
+</body>
+</html>
